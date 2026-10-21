@@ -32,3 +32,5 @@ subTitle: Social Science Data Editors
 </table>
 
 <p>If you are interested in joining, see the <a href="/#contact">Contact</a> section on the main page.</p>
+
+<p>To add yourself to this list, add your information to <a href="https://github.com/social-science-data-editors/social-science-data-editors.github.io/edit/main/_data/members.csv"><code>_data/members.csv</code></a>, following the existing column format, and submit your change as a pull request to the <a href="https://github.com/social-science-data-editors/social-science-data-editors.github.io">GitHub repository</a>.</p>
