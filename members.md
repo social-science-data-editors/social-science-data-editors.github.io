@@ -32,3 +32,5 @@ subTitle: Social Science Data Editors
 </table>
 
 <p>If you are interested in joining, see the <a href="/#contact">Contact</a> section on the main page.</p>
+
+<p>To join the mailing list, sign up at <a href="https://lists.cornell.edu/SOCSCI-DE-WG-L/subscribe/">https://lists.cornell.edu/SOCSCI-DE-WG-L/subscribe/</a>.</p>
