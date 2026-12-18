@@ -1,0 +1,150 @@
+# Publishes the site built by pr-build.yml to Cloudflare Pages and posts the
+# link on the pull request.
+#
+# - Pull requests from branches of this repository: published automatically.
+# - Pull requests from forks: the run waits until a required reviewer of the
+#   "preview-fork" environment approves it. Every new push needs a new approval.
+#
+# This runs with access to secrets, always from the default branch's copy of
+# this file. It must never check out or execute code from the pull request: the
+# downloaded site is only ever treated as static files.
+#
+# Setup: see .github/PREVIEWS.md.
+name: PR preview
+
+on:
+  workflow_run:
+    workflows: ["PR build"]
+    types: [completed]
+
+permissions: {}
+
+# A newer push replaces a preview that is still waiting for approval.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+jobs:
+  prepare:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read            # read the environment's protection rules
+      pull-requests: write     # only for the "waiting for approval" comment
+    outputs:
+      pr: ${{ steps.pr.outputs.number }}
+      environment: ${{ steps.env.outputs.name }}
+      configured: ${{ steps.secrets.outputs.configured }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+      HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Check configuration
+        id: secrets
+        env:
+          CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          echo "configured=$CONFIGURED" >> "$GITHUB_OUTPUT"
+          if [ "$CONFIGURED" != true ]; then
+            echo "::warning::Cloudflare secrets are not set, no preview published. See .github/PREVIEWS.md."
+          fi
+
+      # The event does not list the pull request when it comes from a fork, and
+      # nothing in the artifact can be trusted: ask the API. No match means the
+      # pull request was closed or has newer commits.
+      - name: Find pull request
+        id: pr
+        if: steps.secrets.outputs.configured == 'true'
+        run: |
+          number=$(gh api --method GET "repos/$REPO/pulls" \
+            -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" \
+            --jq 'map(select(.head.sha == env.HEAD_SHA and .head.repo.full_name == env.HEAD_REPO)) | .[0].number // empty')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          if [ -z "$number" ]; then
+            echo "::notice::No open pull request at $HEAD_SHA, nothing to preview."
+          fi
+
+      # GitHub silently creates a missing environment without any protection, so
+      # refuse to continue unless the approval rule is really there.
+      - name: Choose environment
+        id: env
+        if: steps.pr.outputs.number != ''
+        run: |
+          if [ "$HEAD_REPO" = "$REPO" ]; then
+            echo "name=preview" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          reviewers=$(gh api "repos/$REPO/environments/preview-fork" \
+            --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[]] | length')
+          if [ "${reviewers:-0}" -eq 0 ]; then
+            echo "::error::Environment preview-fork has no required reviewers. See .github/PREVIEWS.md."
+            exit 1
+          fi
+          echo "name=preview-fork" >> "$GITHUB_OUTPUT"
+
+      - name: Announce that approval is needed
+        if: steps.env.outputs.name == 'preview-fork'
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh pr comment "$PR" --repo "$REPO" --edit-last --create-if-none \
+            --body "⏳ **Preview** of commit \`${HEAD_SHA:0:7}\` is waiting for a maintainer: [review and approve]($RUN_URL)."
+
+  deploy:
+    needs: prepare
+    if: needs.prepare.outputs.environment != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ needs.prepare.outputs.environment }}
+      url: ${{ steps.preview.outputs.pages-deployment-alias-url || steps.preview.outputs.deployment-url }}
+    permissions:
+      actions: read            # download the artifact of the build run
+      pull-requests: write     # only for the preview comment
+    env:
+      PR: ${{ needs.prepare.outputs.pr }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Download site
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      # Cloudflare would run these as server-side code. Previews are static.
+      - name: Keep static files only
+        run: rm -rf site/_worker.js site/_routes.json site/functions
+
+      # Cloudflare project names allow only lowercase letters, digits and dashes.
+      - name: Derive project name
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: echo "CF_PAGES_PROJECT=$(echo "$REPO_NAME" | tr 'A-Z_.' 'a-z--')" >> "$GITHUB_ENV"
+
+      - name: Deploy preview
+        id: preview
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            pages deploy ./site
+            --project-name=${{ env.CF_PAGES_PROJECT }}
+            --branch=pr-${{ env.PR }}
+            --commit-hash=${{ env.SHA }}
+
+      - name: Publish preview link
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          URL: ${{ steps.preview.outputs.pages-deployment-alias-url || steps.preview.outputs.deployment-url }}
+        run: |
+          echo "📖 Preview: $URL" >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment "$PR" --repo "$REPO" --edit-last --create-if-none \
+            --body "📖 **Preview:** $URL — commit \`${SHA:0:7}\`"

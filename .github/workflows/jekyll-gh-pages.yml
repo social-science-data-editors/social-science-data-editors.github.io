@@ -1,13 +1,11 @@
-# Sample workflow for building and deploying a Jekyll site to GitHub Pages
+# Builds and deploys the Jekyll site to GitHub Pages.
+# Pull requests are handled by pr-build.yml and pr-preview.yml.
 name: Deploy Jekyll with GitHub Pages dependencies preinstalled
 
 on:
   # Runs on pushes targeting the default branch
   push:
     branches: ["master"]
-
-  # Runs on pull requests (build only, no deploy)
-  pull_request:
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -43,7 +41,6 @@ jobs:
 
   # Deployment job
   deploy:
-    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
