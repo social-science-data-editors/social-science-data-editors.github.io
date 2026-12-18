@@ -9,13 +9,17 @@ subTitle: Sometimes, our members meet in person!
   <div class="carousel-inner">
     {% for photo in photos %}
     <figure class="item{% if forloop.first %} active{% endif %}">
-      <img src="{{ site.baseurl }}/assets/photos/{{ photo.image | uri_escape }}" alt="Members meeting in {{ photo.location | escape }}{% if photo.date %}, {{ photo.date | escape }}{% endif %}">
+      <div class="photo-images">
+        {% for image in photo.images %}
+        <img src="{{ site.baseurl }}/assets/photos/{{ image | uri_escape }}" alt="Members meeting in {{ photo.location | escape }}{% if photo.date %}, {{ photo.date | escape }}{% endif %}">
+        {% endfor %}
+      </div>
       <figcaption>
         <h3>{{ photo.location | escape }}</h3>
         <p>{{ photo.date | escape }}{% if photo.date and photo.event %} &middot; {% endif %}{% if photo.event_url %}<a href="{{ photo.event_url | escape }}">{{ photo.event | escape }}</a>{% else %}{{ photo.event | escape }}{% endif %}</p>
         {% if photo.members %}<p><strong>Pictured:</strong> {{ photo.members | join: ", " | escape }}</p>{% endif %}
         {% if photo.note %}<p>{{ photo.note | escape }}</p>{% endif %}
-        {% if photos.size > 1 %}<p class="text-muted small">Photo {{ forloop.index }} of {{ forloop.length }}</p>{% endif %}
+        {% if photos.size > 1 %}<p class="text-muted small">{{ forloop.index }} of {{ forloop.length }}</p>{% endif %}
       </figcaption>
     </figure>
     {% endfor %}

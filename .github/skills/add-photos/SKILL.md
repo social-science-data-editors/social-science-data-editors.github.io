@@ -38,7 +38,8 @@ magick "original.jpg" -auto-orient -resize '1600x1600>' -strip -quality 85 asset
 Add it to `_data/photos.yml`, keeping the newest photo first:
 
 ```yaml
-- image: 2025-06-barcelona.jpg      # file name in assets/photos/
+- images:                           # file names in assets/photos/, one or more
+    - 2025-06-barcelona.jpg
   location: Barcelona, Spain
   date: "June 12, 2025"             # optional; shown exactly as written
   event: Name of the event          # optional
@@ -48,6 +49,8 @@ Add it to `_data/photos.yml`, keeping the newest photo first:
     - Second Person
   note: With other presenters       # optional; shown after the names
 ```
+
+Several pictures from the same event go in one entry, under `images`; they are shown together with one caption.
 
 Put values that contain `: ` or ` #` in quotes. Spell members' names as in `_data/members.csv`.
 

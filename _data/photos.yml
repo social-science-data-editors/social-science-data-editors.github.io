@@ -5,7 +5,8 @@
 # not start with "_": Jekyll does not publish those files.
 # Instructions for agents: .github/skills/add-photos/SKILL.md
 #
-# - image: 2025-06-barcelona.jpg      # file name in assets/photos/
+# - images:                           # file names in assets/photos/, one or more
+#     - 2025-06-barcelona.jpg
 #   location: Barcelona, Spain
 #   date: "June 12, 2025"             # optional; shown exactly as written
 #   event: Name of the event          # optional
@@ -15,7 +16,8 @@
 #     - Second Person
 #   note: With other presenters       # optional; shown after the names
 
-- image: 2026-12-porto.jpg
+- images:
+    - 2026-12-porto.jpg
   location: Porto, Portugal
   date: December 14, 2026
   event: "BPLIM Workshop: Advances in Reproducible Research"
@@ -26,7 +28,8 @@
     - Florian Oswald
   note: With other presenters and chairs of the workshop
 
-- image: 2026-09-madrid.jpg
+- images:
+    - 2026-09-madrid.jpg
   location: Madrid, Spain
   date: September 2, 2026
   event: Talk by Miklós Koren at CUNEF Universidad
@@ -35,7 +38,9 @@
     - Maia Güell
     - Miklós Koren
 
-- image: 2026-08-barcelona.jpg
+- images:
+    - 2026-08-barcelona.jpg
+    - 2026-08-barcelona-skyline.jpg
   location: Barcelona, Spain
   date: August 31, 2026
   event: Data and Replication Panel, EALE 2026
@@ -44,11 +49,3 @@
     - Lars Vilhuber
     - Marie Connolly
     - Maia Güell
-
-- image: 2026-08-barcelona-skyline.jpg
-  location: Barcelona, Spain
-  event: EALE 2026
-  event_url: https://www.ub.edu/eale2026/the-conference/
-  members:
-    - Marie Connolly
-    - Lars Vilhuber
