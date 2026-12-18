@@ -44,5 +44,7 @@ navigation:
     url: '/reference/'
   - title: Members
     url: '/members/'
+  - title: Photos
+    url: '/photos/'
   - title: Contact
     url: '#contact'

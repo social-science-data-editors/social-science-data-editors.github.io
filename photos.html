@@ -1,0 +1,46 @@
+---
+layout: page
+title: Photos
+subTitle: Sometimes, our members meet in person!
+---
+{% assign photos = site.data.photos %}
+{% if photos and photos.size > 0 %}
+<div id="photo-carousel" class="carousel slide photo-carousel" data-ride="carousel" data-interval="false">
+  <div class="carousel-inner">
+    {% for photo in photos %}
+    <figure class="item{% if forloop.first %} active{% endif %}">
+      <div class="photo-images">
+        {% for image in photo.images %}
+        <img src="{{ site.baseurl }}/assets/photos/{{ image | uri_escape }}" alt="Members meeting in {{ photo.location | escape }}{% if photo.date %}, {{ photo.date | escape }}{% endif %}">
+        {% endfor %}
+      </div>
+      <figcaption>
+        {% if photos.size > 1 %}
+        <p class="photo-nav">
+          <a href="#photo-carousel" role="button" data-slide="prev">&lsaquo; Previous</a>
+          <span class="text-muted">{{ forloop.index }} of {{ forloop.length }}</span>
+          <a href="#photo-carousel" role="button" data-slide="next">Next &rsaquo;</a>
+        </p>
+        {% endif %}
+        <h3>{{ photo.location | escape }}</h3>
+        <p>{{ photo.date | escape }}{% if photo.date and photo.event %} &middot; {% endif %}{% if photo.event_url %}<a href="{{ photo.event_url | escape }}">{{ photo.event | escape }}</a>{% else %}{{ photo.event | escape }}{% endif %}</p>
+        {% if photo.members %}<p><strong>Pictured:</strong> {{ photo.members | join: ", " | escape }}</p>{% endif %}
+        {% if photo.note %}<p>{{ photo.note | escape }}</p>{% endif %}
+      </figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% if photos.size > 1 %}
+  <a class="left carousel-control" href="#photo-carousel" role="button" data-slide="prev">
+    <i class="fa fa-chevron-left" aria-hidden="true"></i><span class="sr-only">Previous photo</span>
+  </a>
+  <a class="right carousel-control" href="#photo-carousel" role="button" data-slide="next">
+    <i class="fa fa-chevron-right" aria-hidden="true"></i><span class="sr-only">Next photo</span>
+  </a>
+  {% endif %}
+</div>
+{% else %}
+<p>Photos are coming soon.</p>
+{% endif %}
+
+<p><a href="/members/">Back to the members list</a></p>
