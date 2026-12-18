@@ -23,10 +23,10 @@
   event: "BPLIM Workshop: Advances in Reproducible Research"
   event_url: https://bplim.bportugal.pt/sites/default/files/ws_bplim2026_advances_reproducible%20research_vlongf.pdf
   members:
-    - Lars Vilhuber
     - Miklós Koren
     - Florian Oswald
-  note: With other presenters and chairs of the workshop
+    - Lars Vilhuber
+  note: Third to fifth from left, with other presenters and chairs of the workshop
 
 - images:
     - 2026-09-madrid.jpg
