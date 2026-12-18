@@ -28,6 +28,7 @@ assets/
   css/               ← Bootstrap + landing-page.css (template) + ssde.css (site-specific, do not edit landing-page.css)
   img/               ← Section images referenced by post front matter
   font-awesome-4.1.0/
+photos.html          ← Photo page, generated from _data/photos.yml (see the add-photos skill)
 dcas/index.html      ← Static HTML redirect (not a Jekyll post)
 ```
 
